@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { AnnouncementDto, AnnouncementStatus } from "@/services/generated/AnnouncementsAPI";
 import { EVENT_TYPE_LABELS, STATUS_LABELS } from "@/lib/types/announcement";
@@ -46,9 +44,6 @@ export function AnnouncementList({ announcements }: AnnouncementListProps) {
 }
 
 export function AnnouncementCard({ announcement }: AnnouncementCardProps) {
-  const statusValue = announcement.status as number | undefined;
-  const eventTypeValue = announcement.eventType as number | undefined;
-
   return (
     <Link
       href={`/announcements/${announcement.id}`}
@@ -59,24 +54,24 @@ export function AnnouncementCard({ announcement }: AnnouncementCardProps) {
           <h3 className="text-lg font-medium text-gray-900">
             {announcement.title || "Untitled"}
           </h3>
-          {statusValue !== undefined && STATUS_LABELS[statusValue] && (
+          {announcement.status !== undefined && STATUS_LABELS[announcement.status] && (
             <span
               className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                statusValue === AnnouncementStatus._3
+                announcement.status === AnnouncementStatus._3
                   ? "bg-green-100 text-green-800"
-                  : statusValue === AnnouncementStatus._2
+                  : announcement.status === AnnouncementStatus._2
                     ? "bg-blue-100 text-blue-800"
                     : "bg-gray-100 text-gray-800"
               }`}
             >
-              {STATUS_LABELS[statusValue]}
+              {STATUS_LABELS[announcement.status]}
             </span>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
-          {eventTypeValue !== undefined && EVENT_TYPE_LABELS[eventTypeValue] && (
-            <span>{EVENT_TYPE_LABELS[eventTypeValue]}</span>
+          {announcement.eventType !== undefined && EVENT_TYPE_LABELS[announcement.eventType] && (
+            <span>{EVENT_TYPE_LABELS[announcement.eventType]}</span>
           )}
           <span>Event: {formatDate(announcement.eventDate)}</span>
           {announcement.status === AnnouncementStatus._3 && announcement.publishedAt && (

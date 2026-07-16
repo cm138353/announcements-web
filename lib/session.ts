@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 
 export interface SessionPayload {
   sub: string;
+  accessToken: string;
   iat: number;
   exp: number;
 }
@@ -21,14 +22,17 @@ function getSecretKey(): Uint8Array {
 }
 
 /**
- * Creates a session by signing a JWT with the provided token (user identifier)
- * and storing it in an HTTP-only cookie.
+ * Creates a session by signing a JWT containing the user identifier and
+ * the backend access token, then storing it in an HTTP-only cookie.
  */
-export async function createSession(token: string): Promise<void> {
+export async function createSession(
+  username: string,
+  accessToken: string
+): Promise<void> {
   const secretKey = getSecretKey();
   const now = Math.floor(Date.now() / 1000);
 
-  const jwt = await new SignJWT({ sub: token })
+  const jwt = await new SignJWT({ sub: username, accessToken })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt(now)
     .setExpirationTime(now + SESSION_EXPIRY_SECONDS)
@@ -46,7 +50,8 @@ export async function createSession(token: string): Promise<void> {
 
 /**
  * Reads and verifies the session cookie.
- * Returns the session payload if valid, or null if missing/expired/invalid.
+ * Returns the session payload (including the access token) if valid,
+ * or null if missing/expired/invalid.
  */
 export async function getSession(): Promise<SessionPayload | null> {
   const cookieStore = await cookies();
@@ -64,6 +69,7 @@ export async function getSession(): Promise<SessionPayload | null> {
 
     return {
       sub: payload.sub as string,
+      accessToken: payload.accessToken as string,
       iat: payload.iat as number,
       exp: payload.exp as number,
     };

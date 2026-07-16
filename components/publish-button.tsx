@@ -1,41 +1,59 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { publishAction } from "@/lib/actions/announcements";
 
 interface PublishButtonProps {
   announcementId: string;
-  channelId?: string;
+  onStatusChange?: (status: string) => void;
 }
 
-export function PublishButton({ announcementId, channelId }: PublishButtonProps) {
-  const router = useRouter();
+/**
+ * Checks whether an error message indicates a Discord configuration issue.
+ */
+function isDiscordConfigError(message: string): boolean {
+  const keywords = [
+    "discord",
+    "channel",
+    "server",
+    "guild",
+    "not configured",
+    "configuration",
+  ];
+  return keywords.some((kw) => message.toLowerCase().includes(kw));
+}
+
+export function PublishButton({
+  announcementId,
+  onStatusChange,
+}: PublishButtonProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isDiscordError, setIsDiscordError] = useState(false);
   const [success, setSuccess] = useState(false);
 
   async function handlePublish() {
     setLoading(true);
     setError(null);
+    setIsDiscordError(false);
 
     try {
-      const result = await publishAction(
-        announcementId,
-        channelId || "default-channel"
-      );
+      const result = await publishAction(announcementId);
 
       if (result.success) {
         setSuccess(true);
-        setTimeout(() => {
-          router.push("/dashboard");
-        }, 5000);
+        onStatusChange?.("Published");
       } else {
-        setError(result.message || "Publishing failed. Please try again.");
-        setLoading(false);
+        const message = result.message || "Publishing failed. Please try again.";
+        const discordError = isDiscordConfigError(message);
+        setError(message);
+        setIsDiscordError(discordError);
       }
     } catch {
       setError("Something went wrong. Please try again.");
+      setIsDiscordError(false);
+    } finally {
       setLoading(false);
     }
   }
@@ -57,7 +75,7 @@ export function PublishButton({ announcementId, channelId }: PublishButtonProps)
             d="M5 13l4 4L19 7"
           />
         </svg>
-        <span>Published successfully! Redirecting to dashboard...</span>
+        <span>Published successfully!</span>
       </div>
     );
   }
@@ -97,9 +115,17 @@ export function PublishButton({ announcementId, channelId }: PublishButtonProps)
       </button>
 
       {error && (
-        <p className="text-sm text-red-600" role="alert">
-          {error}
-        </p>
+        <div className="text-sm text-red-600" role="alert">
+          <p>{error}</p>
+          {isDiscordError && (
+            <Link
+              href="/settings/discord"
+              className="mt-1 inline-block font-medium text-indigo-600 underline hover:text-indigo-800"
+            >
+              Configure Discord Settings
+            </Link>
+          )}
+        </div>
       )}
     </div>
   );

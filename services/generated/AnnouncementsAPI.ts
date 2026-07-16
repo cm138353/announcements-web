@@ -1029,6 +1029,23 @@ export class AccountClient implements IAccountClient {
 
 export interface IAnnouncementClient {
     /**
+     * @return OK
+     */
+    announcementAll(signal?: AbortSignal): Promise<AnnouncementDto[]>;
+    /**
+     * @return OK
+     */
+    announcementGET(id: string, signal?: AbortSignal): Promise<AnnouncementDto>;
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    announcementPUT(id: string, body: UpdateAnnouncementDto | undefined, signal?: AbortSignal): Promise<AnnouncementDto>;
+    /**
+     * @return OK
+     */
+    announcementDELETE(id: string, signal?: AbortSignal): Promise<void>;
+    /**
      * @param body (optional) 
      * @return OK
      */
@@ -1036,16 +1053,7 @@ export interface IAnnouncementClient {
     /**
      * @return OK
      */
-    announcement(id: string, signal?: AbortSignal): Promise<AnnouncementDto>;
-    /**
-     * @return OK
-     */
-    announcementAll(signal?: AbortSignal): Promise<AnnouncementDto[]>;
-    /**
-     * @param body (optional) 
-     * @return OK
-     */
-    publish(id: string, body: PublishAnnouncementDto | undefined, signal?: AbortSignal): Promise<AnnouncementDto>;
+    publish(id: string, signal?: AbortSignal): Promise<AnnouncementDto>;
 }
 
 export class AnnouncementClient implements IAnnouncementClient {
@@ -1059,200 +1067,6 @@ export class AnnouncementClient implements IAnnouncementClient {
 
         this.baseUrl = baseUrl ?? "";
 
-    }
-
-    /**
-     * @param body (optional) 
-     * @return OK
-     */
-    generate(body: CreateAnnouncementDto | undefined, signal?: AbortSignal): Promise<AnnouncementDto> {
-        let url_ = this.baseUrl + "/api/app/announcement/generate";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: AxiosRequestConfig = {
-            data: content_,
-            method: "POST",
-            url: url_,
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            },
-            signal
-        };
-
-        return this.instance.request(options_).catch((_error: any) => {
-            if (isAxiosError(_error) && _error.response) {
-                return _error.response;
-            } else {
-                throw _error;
-            }
-        }).then((_response: AxiosResponse) => {
-            return this.processGenerate(_response);
-        });
-    }
-
-    protected processGenerate(response: AxiosResponse): Promise<AnnouncementDto> {
-        const status = response.status;
-        let _headers: any = {};
-        if (response.headers && typeof response.headers === "object") {
-            for (const k in response.headers) {
-                if (response.headers.hasOwnProperty(k)) {
-                    _headers[k] = response.headers[k];
-                }
-            }
-        }
-        if (status === 200) {
-            const _responseText = response.data;
-            let result200: any = null;
-            let resultData200  = _responseText;
-            result200 = AnnouncementDto.fromJS(resultData200);
-            return Promise.resolve<AnnouncementDto>(result200);
-
-        } else if (status === 400) {
-            const _responseText = response.data;
-            let result400: any = null;
-            let resultData400  = _responseText;
-            result400 = RemoteServiceErrorResponse.fromJS(resultData400);
-            return throwException("Bad Request", status, _responseText, _headers, result400);
-
-        } else if (status === 401) {
-            const _responseText = response.data;
-            let result401: any = null;
-            let resultData401  = _responseText;
-            result401 = RemoteServiceErrorResponse.fromJS(resultData401);
-            return throwException("Unauthorized", status, _responseText, _headers, result401);
-
-        } else if (status === 403) {
-            const _responseText = response.data;
-            let result403: any = null;
-            let resultData403  = _responseText;
-            result403 = RemoteServiceErrorResponse.fromJS(resultData403);
-            return throwException("Forbidden", status, _responseText, _headers, result403);
-
-        } else if (status === 404) {
-            const _responseText = response.data;
-            let result404: any = null;
-            let resultData404  = _responseText;
-            result404 = RemoteServiceErrorResponse.fromJS(resultData404);
-            return throwException("Not Found", status, _responseText, _headers, result404);
-
-        } else if (status === 500) {
-            const _responseText = response.data;
-            let result500: any = null;
-            let resultData500  = _responseText;
-            result500 = RemoteServiceErrorResponse.fromJS(resultData500);
-            return throwException("Internal Server Error", status, _responseText, _headers, result500);
-
-        } else if (status === 501) {
-            const _responseText = response.data;
-            let result501: any = null;
-            let resultData501  = _responseText;
-            result501 = RemoteServiceErrorResponse.fromJS(resultData501);
-            return throwException("Not Implemented", status, _responseText, _headers, result501);
-
-        } else if (status !== 200 && status !== 204) {
-            const _responseText = response.data;
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-        }
-        return Promise.resolve<AnnouncementDto>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    announcement(id: string, signal?: AbortSignal): Promise<AnnouncementDto> {
-        let url_ = this.baseUrl + "/api/app/announcement/{id}";
-        if (id === undefined || id === null)
-            throw new globalThis.Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: AxiosRequestConfig = {
-            method: "GET",
-            url: url_,
-            headers: {
-                "Accept": "application/json"
-            },
-            signal
-        };
-
-        return this.instance.request(options_).catch((_error: any) => {
-            if (isAxiosError(_error) && _error.response) {
-                return _error.response;
-            } else {
-                throw _error;
-            }
-        }).then((_response: AxiosResponse) => {
-            return this.processAnnouncement(_response);
-        });
-    }
-
-    protected processAnnouncement(response: AxiosResponse): Promise<AnnouncementDto> {
-        const status = response.status;
-        let _headers: any = {};
-        if (response.headers && typeof response.headers === "object") {
-            for (const k in response.headers) {
-                if (response.headers.hasOwnProperty(k)) {
-                    _headers[k] = response.headers[k];
-                }
-            }
-        }
-        if (status === 200) {
-            const _responseText = response.data;
-            let result200: any = null;
-            let resultData200  = _responseText;
-            result200 = AnnouncementDto.fromJS(resultData200);
-            return Promise.resolve<AnnouncementDto>(result200);
-
-        } else if (status === 400) {
-            const _responseText = response.data;
-            let result400: any = null;
-            let resultData400  = _responseText;
-            result400 = RemoteServiceErrorResponse.fromJS(resultData400);
-            return throwException("Bad Request", status, _responseText, _headers, result400);
-
-        } else if (status === 401) {
-            const _responseText = response.data;
-            let result401: any = null;
-            let resultData401  = _responseText;
-            result401 = RemoteServiceErrorResponse.fromJS(resultData401);
-            return throwException("Unauthorized", status, _responseText, _headers, result401);
-
-        } else if (status === 403) {
-            const _responseText = response.data;
-            let result403: any = null;
-            let resultData403  = _responseText;
-            result403 = RemoteServiceErrorResponse.fromJS(resultData403);
-            return throwException("Forbidden", status, _responseText, _headers, result403);
-
-        } else if (status === 404) {
-            const _responseText = response.data;
-            let result404: any = null;
-            let resultData404  = _responseText;
-            result404 = RemoteServiceErrorResponse.fromJS(resultData404);
-            return throwException("Not Found", status, _responseText, _headers, result404);
-
-        } else if (status === 500) {
-            const _responseText = response.data;
-            let result500: any = null;
-            let resultData500  = _responseText;
-            result500 = RemoteServiceErrorResponse.fromJS(resultData500);
-            return throwException("Internal Server Error", status, _responseText, _headers, result500);
-
-        } else if (status === 501) {
-            const _responseText = response.data;
-            let result501: any = null;
-            let resultData501  = _responseText;
-            result501 = RemoteServiceErrorResponse.fromJS(resultData501);
-            return throwException("Not Implemented", status, _responseText, _headers, result501);
-
-        } else if (status !== 200 && status !== 204) {
-            const _responseText = response.data;
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-        }
-        return Promise.resolve<AnnouncementDto>(null as any);
     }
 
     /**
@@ -1356,14 +1170,304 @@ export class AnnouncementClient implements IAnnouncementClient {
     }
 
     /**
-     * @param body (optional) 
      * @return OK
      */
-    publish(id: string, body: PublishAnnouncementDto | undefined, signal?: AbortSignal): Promise<AnnouncementDto> {
-        let url_ = this.baseUrl + "/api/app/announcement/{id}/publish";
+    announcementGET(id: string, signal?: AbortSignal): Promise<AnnouncementDto> {
+        let url_ = this.baseUrl + "/api/app/announcement/{id}";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "GET",
+            url: url_,
+            headers: {
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processAnnouncementGET(_response);
+        });
+    }
+
+    protected processAnnouncementGET(response: AxiosResponse): Promise<AnnouncementDto> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = AnnouncementDto.fromJS(resultData200);
+            return Promise.resolve<AnnouncementDto>(result200);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = RemoteServiceErrorResponse.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            let result401: any = null;
+            let resultData401  = _responseText;
+            result401 = RemoteServiceErrorResponse.fromJS(resultData401);
+            return throwException("Unauthorized", status, _responseText, _headers, result401);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            let result403: any = null;
+            let resultData403  = _responseText;
+            result403 = RemoteServiceErrorResponse.fromJS(resultData403);
+            return throwException("Forbidden", status, _responseText, _headers, result403);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            let result404: any = null;
+            let resultData404  = _responseText;
+            result404 = RemoteServiceErrorResponse.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+
+        } else if (status === 500) {
+            const _responseText = response.data;
+            let result500: any = null;
+            let resultData500  = _responseText;
+            result500 = RemoteServiceErrorResponse.fromJS(resultData500);
+            return throwException("Internal Server Error", status, _responseText, _headers, result500);
+
+        } else if (status === 501) {
+            const _responseText = response.data;
+            let result501: any = null;
+            let resultData501  = _responseText;
+            result501 = RemoteServiceErrorResponse.fromJS(resultData501);
+            return throwException("Not Implemented", status, _responseText, _headers, result501);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<AnnouncementDto>(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    announcementPUT(id: string, body: UpdateAnnouncementDto | undefined, signal?: AbortSignal): Promise<AnnouncementDto> {
+        let url_ = this.baseUrl + "/api/app/announcement/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: AxiosRequestConfig = {
+            data: content_,
+            method: "PUT",
+            url: url_,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processAnnouncementPUT(_response);
+        });
+    }
+
+    protected processAnnouncementPUT(response: AxiosResponse): Promise<AnnouncementDto> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = AnnouncementDto.fromJS(resultData200);
+            return Promise.resolve<AnnouncementDto>(result200);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = RemoteServiceErrorResponse.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            let result401: any = null;
+            let resultData401  = _responseText;
+            result401 = RemoteServiceErrorResponse.fromJS(resultData401);
+            return throwException("Unauthorized", status, _responseText, _headers, result401);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            let result403: any = null;
+            let resultData403  = _responseText;
+            result403 = RemoteServiceErrorResponse.fromJS(resultData403);
+            return throwException("Forbidden", status, _responseText, _headers, result403);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            let result404: any = null;
+            let resultData404  = _responseText;
+            result404 = RemoteServiceErrorResponse.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+
+        } else if (status === 500) {
+            const _responseText = response.data;
+            let result500: any = null;
+            let resultData500  = _responseText;
+            result500 = RemoteServiceErrorResponse.fromJS(resultData500);
+            return throwException("Internal Server Error", status, _responseText, _headers, result500);
+
+        } else if (status === 501) {
+            const _responseText = response.data;
+            let result501: any = null;
+            let resultData501  = _responseText;
+            result501 = RemoteServiceErrorResponse.fromJS(resultData501);
+            return throwException("Not Implemented", status, _responseText, _headers, result501);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<AnnouncementDto>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    announcementDELETE(id: string, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/app/announcement/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "DELETE",
+            url: url_,
+            headers: {
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processAnnouncementDELETE(_response);
+        });
+    }
+
+    protected processAnnouncementDELETE(response: AxiosResponse): Promise<void> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            return Promise.resolve<void>(null as any);
+
+        } else if (status === 204) {
+            const _responseText = response.data;
+            return Promise.resolve<void>(null as any);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = RemoteServiceErrorResponse.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            let result401: any = null;
+            let resultData401  = _responseText;
+            result401 = RemoteServiceErrorResponse.fromJS(resultData401);
+            return throwException("Unauthorized", status, _responseText, _headers, result401);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            let result403: any = null;
+            let resultData403  = _responseText;
+            result403 = RemoteServiceErrorResponse.fromJS(resultData403);
+            return throwException("Forbidden", status, _responseText, _headers, result403);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            let result404: any = null;
+            let resultData404  = _responseText;
+            result404 = RemoteServiceErrorResponse.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+
+        } else if (status === 500) {
+            const _responseText = response.data;
+            let result500: any = null;
+            let resultData500  = _responseText;
+            result500 = RemoteServiceErrorResponse.fromJS(resultData500);
+            return throwException("Internal Server Error", status, _responseText, _headers, result500);
+
+        } else if (status === 501) {
+            const _responseText = response.data;
+            let result501: any = null;
+            let resultData501  = _responseText;
+            result501 = RemoteServiceErrorResponse.fromJS(resultData501);
+            return throwException("Not Implemented", status, _responseText, _headers, result501);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    generate(body: CreateAnnouncementDto | undefined, signal?: AbortSignal): Promise<AnnouncementDto> {
+        let url_ = this.baseUrl + "/api/app/announcement/generate";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(body);
@@ -1374,6 +1478,102 @@ export class AnnouncementClient implements IAnnouncementClient {
             url: url_,
             headers: {
                 "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processGenerate(_response);
+        });
+    }
+
+    protected processGenerate(response: AxiosResponse): Promise<AnnouncementDto> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = AnnouncementDto.fromJS(resultData200);
+            return Promise.resolve<AnnouncementDto>(result200);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = RemoteServiceErrorResponse.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            let result401: any = null;
+            let resultData401  = _responseText;
+            result401 = RemoteServiceErrorResponse.fromJS(resultData401);
+            return throwException("Unauthorized", status, _responseText, _headers, result401);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            let result403: any = null;
+            let resultData403  = _responseText;
+            result403 = RemoteServiceErrorResponse.fromJS(resultData403);
+            return throwException("Forbidden", status, _responseText, _headers, result403);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            let result404: any = null;
+            let resultData404  = _responseText;
+            result404 = RemoteServiceErrorResponse.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+
+        } else if (status === 500) {
+            const _responseText = response.data;
+            let result500: any = null;
+            let resultData500  = _responseText;
+            result500 = RemoteServiceErrorResponse.fromJS(resultData500);
+            return throwException("Internal Server Error", status, _responseText, _headers, result500);
+
+        } else if (status === 501) {
+            const _responseText = response.data;
+            let result501: any = null;
+            let resultData501  = _responseText;
+            result501 = RemoteServiceErrorResponse.fromJS(resultData501);
+            return throwException("Not Implemented", status, _responseText, _headers, result501);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<AnnouncementDto>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    publish(id: string, signal?: AbortSignal): Promise<AnnouncementDto> {
+        let url_ = this.baseUrl + "/api/app/announcement/{id}/publish";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "POST",
+            url: url_,
+            headers: {
                 "Accept": "application/json"
             },
             signal
@@ -1454,6 +1654,594 @@ export class AnnouncementClient implements IAnnouncementClient {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
         }
         return Promise.resolve<AnnouncementDto>(null as any);
+    }
+}
+
+export interface IDiscordClient {
+    /**
+     * @param code (optional) 
+     * @param state (optional) 
+     * @return OK
+     */
+    callback(code: string | undefined, state: string | undefined, signal?: AbortSignal): Promise<void>;
+    /**
+     * @return OK
+     */
+    connectUrl(signal?: AbortSignal): Promise<DiscordConnectUrlDto>;
+    /**
+     * @return OK
+     */
+    servers(signal?: AbortSignal): Promise<DiscordGuildDto[]>;
+    /**
+     * @return OK
+     */
+    channels(guildId: string, signal?: AbortSignal): Promise<DiscordChannelDto[]>;
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    saveConfiguration(body: SaveDiscordConfigurationDto | undefined, signal?: AbortSignal): Promise<void>;
+    /**
+     * @return OK
+     */
+    configuration(signal?: AbortSignal): Promise<DiscordConfigurationDto>;
+}
+
+export class DiscordClient implements IDiscordClient {
+    protected instance: AxiosInstance;
+    protected baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(baseUrl?: string, instance?: AxiosInstance) {
+
+        this.instance = instance || axios.create();
+
+        this.baseUrl = baseUrl ?? "";
+
+    }
+
+    /**
+     * @param code (optional) 
+     * @param state (optional) 
+     * @return OK
+     */
+    callback(code: string | undefined, state: string | undefined, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/Discord/callback?";
+        if (code === null)
+            throw new globalThis.Error("The parameter 'code' cannot be null.");
+        else if (code !== undefined)
+            url_ += "code=" + encodeURIComponent("" + code) + "&";
+        if (state === null)
+            throw new globalThis.Error("The parameter 'state' cannot be null.");
+        else if (state !== undefined)
+            url_ += "state=" + encodeURIComponent("" + state) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "GET",
+            url: url_,
+            headers: {
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processCallback(_response);
+        });
+    }
+
+    protected processCallback(response: AxiosResponse): Promise<void> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            return Promise.resolve<void>(null as any);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    connectUrl(signal?: AbortSignal): Promise<DiscordConnectUrlDto> {
+        let url_ = this.baseUrl + "/api/app/discord/connect-url";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "GET",
+            url: url_,
+            headers: {
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processConnectUrl(_response);
+        });
+    }
+
+    protected processConnectUrl(response: AxiosResponse): Promise<DiscordConnectUrlDto> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = DiscordConnectUrlDto.fromJS(resultData200);
+            return Promise.resolve<DiscordConnectUrlDto>(result200);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = RemoteServiceErrorResponse.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            let result401: any = null;
+            let resultData401  = _responseText;
+            result401 = RemoteServiceErrorResponse.fromJS(resultData401);
+            return throwException("Unauthorized", status, _responseText, _headers, result401);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            let result403: any = null;
+            let resultData403  = _responseText;
+            result403 = RemoteServiceErrorResponse.fromJS(resultData403);
+            return throwException("Forbidden", status, _responseText, _headers, result403);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            let result404: any = null;
+            let resultData404  = _responseText;
+            result404 = RemoteServiceErrorResponse.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+
+        } else if (status === 500) {
+            const _responseText = response.data;
+            let result500: any = null;
+            let resultData500  = _responseText;
+            result500 = RemoteServiceErrorResponse.fromJS(resultData500);
+            return throwException("Internal Server Error", status, _responseText, _headers, result500);
+
+        } else if (status === 501) {
+            const _responseText = response.data;
+            let result501: any = null;
+            let resultData501  = _responseText;
+            result501 = RemoteServiceErrorResponse.fromJS(resultData501);
+            return throwException("Not Implemented", status, _responseText, _headers, result501);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<DiscordConnectUrlDto>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    servers(signal?: AbortSignal): Promise<DiscordGuildDto[]> {
+        let url_ = this.baseUrl + "/api/app/discord/servers";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "GET",
+            url: url_,
+            headers: {
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processServers(_response);
+        });
+    }
+
+    protected processServers(response: AxiosResponse): Promise<DiscordGuildDto[]> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(DiscordGuildDto.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return Promise.resolve<DiscordGuildDto[]>(result200);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = RemoteServiceErrorResponse.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            let result401: any = null;
+            let resultData401  = _responseText;
+            result401 = RemoteServiceErrorResponse.fromJS(resultData401);
+            return throwException("Unauthorized", status, _responseText, _headers, result401);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            let result403: any = null;
+            let resultData403  = _responseText;
+            result403 = RemoteServiceErrorResponse.fromJS(resultData403);
+            return throwException("Forbidden", status, _responseText, _headers, result403);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            let result404: any = null;
+            let resultData404  = _responseText;
+            result404 = RemoteServiceErrorResponse.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+
+        } else if (status === 500) {
+            const _responseText = response.data;
+            let result500: any = null;
+            let resultData500  = _responseText;
+            result500 = RemoteServiceErrorResponse.fromJS(resultData500);
+            return throwException("Internal Server Error", status, _responseText, _headers, result500);
+
+        } else if (status === 501) {
+            const _responseText = response.data;
+            let result501: any = null;
+            let resultData501  = _responseText;
+            result501 = RemoteServiceErrorResponse.fromJS(resultData501);
+            return throwException("Not Implemented", status, _responseText, _headers, result501);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<DiscordGuildDto[]>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    channels(guildId: string, signal?: AbortSignal): Promise<DiscordChannelDto[]> {
+        let url_ = this.baseUrl + "/api/app/discord/channels/{guildId}";
+        if (guildId === undefined || guildId === null)
+            throw new globalThis.Error("The parameter 'guildId' must be defined.");
+        url_ = url_.replace("{guildId}", encodeURIComponent("" + guildId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "GET",
+            url: url_,
+            headers: {
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processChannels(_response);
+        });
+    }
+
+    protected processChannels(response: AxiosResponse): Promise<DiscordChannelDto[]> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(DiscordChannelDto.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return Promise.resolve<DiscordChannelDto[]>(result200);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = RemoteServiceErrorResponse.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            let result401: any = null;
+            let resultData401  = _responseText;
+            result401 = RemoteServiceErrorResponse.fromJS(resultData401);
+            return throwException("Unauthorized", status, _responseText, _headers, result401);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            let result403: any = null;
+            let resultData403  = _responseText;
+            result403 = RemoteServiceErrorResponse.fromJS(resultData403);
+            return throwException("Forbidden", status, _responseText, _headers, result403);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            let result404: any = null;
+            let resultData404  = _responseText;
+            result404 = RemoteServiceErrorResponse.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+
+        } else if (status === 500) {
+            const _responseText = response.data;
+            let result500: any = null;
+            let resultData500  = _responseText;
+            result500 = RemoteServiceErrorResponse.fromJS(resultData500);
+            return throwException("Internal Server Error", status, _responseText, _headers, result500);
+
+        } else if (status === 501) {
+            const _responseText = response.data;
+            let result501: any = null;
+            let resultData501  = _responseText;
+            result501 = RemoteServiceErrorResponse.fromJS(resultData501);
+            return throwException("Not Implemented", status, _responseText, _headers, result501);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<DiscordChannelDto[]>(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    saveConfiguration(body: SaveDiscordConfigurationDto | undefined, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/app/discord/save-configuration";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: AxiosRequestConfig = {
+            data: content_,
+            method: "POST",
+            url: url_,
+            headers: {
+                "Content-Type": "application/json",
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processSaveConfiguration(_response);
+        });
+    }
+
+    protected processSaveConfiguration(response: AxiosResponse): Promise<void> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            return Promise.resolve<void>(null as any);
+
+        } else if (status === 204) {
+            const _responseText = response.data;
+            return Promise.resolve<void>(null as any);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = RemoteServiceErrorResponse.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            let result401: any = null;
+            let resultData401  = _responseText;
+            result401 = RemoteServiceErrorResponse.fromJS(resultData401);
+            return throwException("Unauthorized", status, _responseText, _headers, result401);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            let result403: any = null;
+            let resultData403  = _responseText;
+            result403 = RemoteServiceErrorResponse.fromJS(resultData403);
+            return throwException("Forbidden", status, _responseText, _headers, result403);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            let result404: any = null;
+            let resultData404  = _responseText;
+            result404 = RemoteServiceErrorResponse.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+
+        } else if (status === 500) {
+            const _responseText = response.data;
+            let result500: any = null;
+            let resultData500  = _responseText;
+            result500 = RemoteServiceErrorResponse.fromJS(resultData500);
+            return throwException("Internal Server Error", status, _responseText, _headers, result500);
+
+        } else if (status === 501) {
+            const _responseText = response.data;
+            let result501: any = null;
+            let resultData501  = _responseText;
+            result501 = RemoteServiceErrorResponse.fromJS(resultData501);
+            return throwException("Not Implemented", status, _responseText, _headers, result501);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    configuration(signal?: AbortSignal): Promise<DiscordConfigurationDto> {
+        let url_ = this.baseUrl + "/api/app/discord/configuration";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "GET",
+            url: url_,
+            headers: {
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processConfiguration(_response);
+        });
+    }
+
+    protected processConfiguration(response: AxiosResponse): Promise<DiscordConfigurationDto> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = DiscordConfigurationDto.fromJS(resultData200);
+            return Promise.resolve<DiscordConfigurationDto>(result200);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = RemoteServiceErrorResponse.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            let result401: any = null;
+            let resultData401  = _responseText;
+            result401 = RemoteServiceErrorResponse.fromJS(resultData401);
+            return throwException("Unauthorized", status, _responseText, _headers, result401);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            let result403: any = null;
+            let resultData403  = _responseText;
+            result403 = RemoteServiceErrorResponse.fromJS(resultData403);
+            return throwException("Forbidden", status, _responseText, _headers, result403);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            let result404: any = null;
+            let resultData404  = _responseText;
+            result404 = RemoteServiceErrorResponse.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+
+        } else if (status === 500) {
+            const _responseText = response.data;
+            let result500: any = null;
+            let resultData500  = _responseText;
+            result500 = RemoteServiceErrorResponse.fromJS(resultData500);
+            return throwException("Internal Server Error", status, _responseText, _headers, result500);
+
+        } else if (status === 501) {
+            const _responseText = response.data;
+            let result501: any = null;
+            let resultData501  = _responseText;
+            result501 = RemoteServiceErrorResponse.fromJS(resultData501);
+            return throwException("Not Implemented", status, _responseText, _headers, result501);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<DiscordConfigurationDto>(null as any);
     }
 }
 
@@ -7367,14 +8155,13 @@ export enum AnnouncementStatus {
 }
 
 export enum AnnouncementTone {
-    _0 = 0,
     _1 = 1,
     _2 = 2,
     _3 = 3,
+    _4 = 4,
 }
 
 export enum ClashEventType {
-    _0 = 0,
     _1 = 1,
     _2 = 2,
     _3 = 3,
@@ -7384,13 +8171,15 @@ export enum ClashEventType {
     _7 = 7,
     _8 = 8,
     _9 = 9,
+    _10 = 10,
 }
 
 export class AnnouncementDto implements IAnnouncementDto {
     id?: string;
+    userId?: string;
     title?: string | undefined;
     eventType?: ClashEventType;
-    eventDate?: Date | undefined;
+    eventDate?: Date;
     tone?: AnnouncementTone;
     status?: AnnouncementStatus;
     roughNotes?: string | undefined;
@@ -7398,6 +8187,7 @@ export class AnnouncementDto implements IAnnouncementDto {
     clanMailContent?: string | undefined;
     clanChatContent?: string | undefined;
     publishedAt?: Date | undefined;
+    creationTime?: Date;
 
     constructor(data?: IAnnouncementDto) {
         if (data) {
@@ -7411,6 +8201,7 @@ export class AnnouncementDto implements IAnnouncementDto {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"];
+            this.userId = _data["userId"];
             this.title = _data["title"];
             this.eventType = _data["eventType"];
             this.eventDate = _data["eventDate"] ? new Date(_data["eventDate"].toString()) : undefined as any;
@@ -7421,6 +8212,7 @@ export class AnnouncementDto implements IAnnouncementDto {
             this.clanMailContent = _data["clanMailContent"];
             this.clanChatContent = _data["clanChatContent"];
             this.publishedAt = _data["publishedAt"] ? new Date(_data["publishedAt"].toString()) : undefined as any;
+            this.creationTime = _data["creationTime"] ? new Date(_data["creationTime"].toString()) : undefined as any;
         }
     }
 
@@ -7434,6 +8226,7 @@ export class AnnouncementDto implements IAnnouncementDto {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
+        data["userId"] = this.userId;
         data["title"] = this.title;
         data["eventType"] = this.eventType;
         data["eventDate"] = this.eventDate ? this.eventDate.toISOString() : undefined as any;
@@ -7444,15 +8237,17 @@ export class AnnouncementDto implements IAnnouncementDto {
         data["clanMailContent"] = this.clanMailContent;
         data["clanChatContent"] = this.clanChatContent;
         data["publishedAt"] = this.publishedAt ? this.publishedAt.toISOString() : undefined as any;
+        data["creationTime"] = this.creationTime ? this.creationTime.toISOString() : undefined as any;
         return data;
     }
 }
 
 export interface IAnnouncementDto {
     id?: string;
+    userId?: string;
     title?: string | undefined;
     eventType?: ClashEventType;
-    eventDate?: Date | undefined;
+    eventDate?: Date;
     tone?: AnnouncementTone;
     status?: AnnouncementStatus;
     roughNotes?: string | undefined;
@@ -7460,13 +8255,14 @@ export interface IAnnouncementDto {
     clanMailContent?: string | undefined;
     clanChatContent?: string | undefined;
     publishedAt?: Date | undefined;
+    creationTime?: Date;
 }
 
 export class CreateAnnouncementDto implements ICreateAnnouncementDto {
     title?: string | undefined;
     eventType?: ClashEventType;
     tone?: AnnouncementTone;
-    eventDate?: Date | undefined;
+    eventDate?: Date;
     roughNotes?: string | undefined;
 
     constructor(data?: ICreateAnnouncementDto) {
@@ -7510,14 +8306,18 @@ export interface ICreateAnnouncementDto {
     title?: string | undefined;
     eventType?: ClashEventType;
     tone?: AnnouncementTone;
-    eventDate?: Date | undefined;
+    eventDate?: Date;
     roughNotes?: string | undefined;
 }
 
-export class PublishAnnouncementDto implements IPublishAnnouncementDto {
-    channelId?: string | undefined;
+export class DiscordChannelDto implements IDiscordChannelDto {
+    id?: string | undefined;
+    name?: string | undefined;
+    type?: number;
+    position?: number;
+    parent_id?: string | undefined;
 
-    constructor(data?: IPublishAnnouncementDto) {
+    constructor(data?: IDiscordChannelDto) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -7528,26 +8328,286 @@ export class PublishAnnouncementDto implements IPublishAnnouncementDto {
 
     init(_data?: any) {
         if (_data) {
-            this.channelId = _data["channelId"];
+            this.id = _data["id"];
+            this.name = _data["name"];
+            this.type = _data["type"];
+            this.position = _data["position"];
+            this.parent_id = _data["parent_id"];
         }
     }
 
-    static fromJS(data: any): PublishAnnouncementDto {
+    static fromJS(data: any): DiscordChannelDto {
         data = typeof data === 'object' ? data : {};
-        let result = new PublishAnnouncementDto();
+        let result = new DiscordChannelDto();
         result.init(data);
         return result;
     }
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["type"] = this.type;
+        data["position"] = this.position;
+        data["parent_id"] = this.parent_id;
+        return data;
+    }
+}
+
+export interface IDiscordChannelDto {
+    id?: string | undefined;
+    name?: string | undefined;
+    type?: number;
+    position?: number;
+    parent_id?: string | undefined;
+}
+
+export class DiscordConfigurationDto implements IDiscordConfigurationDto {
+    isConnected?: boolean;
+    discordUserId?: string | undefined;
+    guildId?: string | undefined;
+    channelId?: string | undefined;
+    tokenExpiresAt?: Date | undefined;
+
+    constructor(data?: IDiscordConfigurationDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.isConnected = _data["isConnected"];
+            this.discordUserId = _data["discordUserId"];
+            this.guildId = _data["guildId"];
+            this.channelId = _data["channelId"];
+            this.tokenExpiresAt = _data["tokenExpiresAt"] ? new Date(_data["tokenExpiresAt"].toString()) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): DiscordConfigurationDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new DiscordConfigurationDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["isConnected"] = this.isConnected;
+        data["discordUserId"] = this.discordUserId;
+        data["guildId"] = this.guildId;
+        data["channelId"] = this.channelId;
+        data["tokenExpiresAt"] = this.tokenExpiresAt ? this.tokenExpiresAt.toISOString() : undefined as any;
+        return data;
+    }
+}
+
+export interface IDiscordConfigurationDto {
+    isConnected?: boolean;
+    discordUserId?: string | undefined;
+    guildId?: string | undefined;
+    channelId?: string | undefined;
+    tokenExpiresAt?: Date | undefined;
+}
+
+export class DiscordConnectUrlDto implements IDiscordConnectUrlDto {
+    url?: string | undefined;
+    state?: string | undefined;
+
+    constructor(data?: IDiscordConnectUrlDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.url = _data["url"];
+            this.state = _data["state"];
+        }
+    }
+
+    static fromJS(data: any): DiscordConnectUrlDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new DiscordConnectUrlDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["url"] = this.url;
+        data["state"] = this.state;
+        return data;
+    }
+}
+
+export interface IDiscordConnectUrlDto {
+    url?: string | undefined;
+    state?: string | undefined;
+}
+
+export class DiscordGuildDto implements IDiscordGuildDto {
+    id?: string | undefined;
+    name?: string | undefined;
+    owner?: boolean;
+    permissions?: string | undefined;
+    icon?: string | undefined;
+
+    constructor(data?: IDiscordGuildDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.name = _data["name"];
+            this.owner = _data["owner"];
+            this.permissions = _data["permissions"];
+            this.icon = _data["icon"];
+        }
+    }
+
+    static fromJS(data: any): DiscordGuildDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new DiscordGuildDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["owner"] = this.owner;
+        data["permissions"] = this.permissions;
+        data["icon"] = this.icon;
+        return data;
+    }
+}
+
+export interface IDiscordGuildDto {
+    id?: string | undefined;
+    name?: string | undefined;
+    owner?: boolean;
+    permissions?: string | undefined;
+    icon?: string | undefined;
+}
+
+export class SaveDiscordConfigurationDto implements ISaveDiscordConfigurationDto {
+    guildId?: string | undefined;
+    channelId?: string | undefined;
+
+    constructor(data?: ISaveDiscordConfigurationDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.guildId = _data["guildId"];
+            this.channelId = _data["channelId"];
+        }
+    }
+
+    static fromJS(data: any): SaveDiscordConfigurationDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new SaveDiscordConfigurationDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["guildId"] = this.guildId;
         data["channelId"] = this.channelId;
         return data;
     }
 }
 
-export interface IPublishAnnouncementDto {
+export interface ISaveDiscordConfigurationDto {
+    guildId?: string | undefined;
     channelId?: string | undefined;
+}
+
+export class UpdateAnnouncementDto implements IUpdateAnnouncementDto {
+    title?: string | undefined;
+    eventType?: ClashEventType;
+    eventDate?: Date;
+    tone?: AnnouncementTone;
+    roughNotes?: string | undefined;
+    discordContent?: string | undefined;
+    clanMailContent?: string | undefined;
+    clanChatContent?: string | undefined;
+
+    constructor(data?: IUpdateAnnouncementDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.title = _data["title"];
+            this.eventType = _data["eventType"];
+            this.eventDate = _data["eventDate"] ? new Date(_data["eventDate"].toString()) : undefined as any;
+            this.tone = _data["tone"];
+            this.roughNotes = _data["roughNotes"];
+            this.discordContent = _data["discordContent"];
+            this.clanMailContent = _data["clanMailContent"];
+            this.clanChatContent = _data["clanChatContent"];
+        }
+    }
+
+    static fromJS(data: any): UpdateAnnouncementDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateAnnouncementDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["title"] = this.title;
+        data["eventType"] = this.eventType;
+        data["eventDate"] = this.eventDate ? this.eventDate.toISOString() : undefined as any;
+        data["tone"] = this.tone;
+        data["roughNotes"] = this.roughNotes;
+        data["discordContent"] = this.discordContent;
+        data["clanMailContent"] = this.clanMailContent;
+        data["clanChatContent"] = this.clanChatContent;
+        return data;
+    }
+}
+
+export interface IUpdateAnnouncementDto {
+    title?: string | undefined;
+    eventType?: ClashEventType;
+    eventDate?: Date;
+    tone?: AnnouncementTone;
+    roughNotes?: string | undefined;
+    discordContent?: string | undefined;
+    clanMailContent?: string | undefined;
+    clanChatContent?: string | undefined;
 }
 
 export class ChangePasswordInput implements IChangePasswordInput {

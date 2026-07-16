@@ -3,6 +3,7 @@ import type { AxiosInstance } from "axios";
 import { redirect } from "next/navigation";
 import {
   AnnouncementClient,
+  DiscordClient,
   LoginClient,
   AccountClient,
 } from "@/services/generated/AnnouncementsAPI";
@@ -47,6 +48,13 @@ export function getAnnouncementClient(token?: string): AnnouncementClient {
     API_BASE_URL,
     createAuthenticatedInstance(token)
   );
+}
+
+/**
+ * Creates a DiscordClient with authentication and session expiry handling.
+ */
+export function getDiscordClient(token?: string): DiscordClient {
+  return new DiscordClient(API_BASE_URL, createAuthenticatedInstance(token));
 }
 
 /**

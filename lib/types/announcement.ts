@@ -1,23 +1,23 @@
 import { AnnouncementDto } from "@/services/generated/AnnouncementsAPI";
 
 export const EVENT_TYPE_LABELS: Record<number, string> = {
-  0: "Clan War",
   1: "CWL",
-  2: "Raid Weekend",
-  3: "Clan Games",
-  4: "League Promotion",
-  5: "Trophy Push",
-  6: "Friendly War",
-  7: "Donation Event",
-  8: "Base Review",
-  9: "Other",
+  2: "Clan Games",
+  3: "Raid Weekend",
+  4: "Regular War",
+  5: "Giveaway",
+  6: "Recruitment",
+  7: "Update",
+  8: "Summer Jam",
+  9: "Hammer Jam",
+  10: "Other",
 };
 
 export const TONE_LABELS: Record<number, string> = {
-  0: "Professional",
-  1: "Casual",
-  2: "Hype",
-  3: "Urgent",
+  1: "Professional",
+  2: "Friendly",
+  3: "Competitive",
+  4: "Funny",
 };
 
 export const STATUS_LABELS: Record<number, string> = {
@@ -25,6 +25,11 @@ export const STATUS_LABELS: Record<number, string> = {
   2: "Generated",
   3: "Published",
 };
+
+export const CHAR_LIMITS = {
+  clanMailContent: 256,
+  clanChatContent: 128,
+} as const;
 
 export type AuthFormState = {
   errors?: Record<string, string[]>;
@@ -37,4 +42,5 @@ export type AnnouncementFormState = {
   errors?: Record<string, string[]>;
   message?: string;
   data?: AnnouncementDto;
+  _formData?: Record<string, string>;
 };

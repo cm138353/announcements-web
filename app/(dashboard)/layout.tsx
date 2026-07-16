@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LogoutButton } from "./logout-button";
+import { NavLinks } from "./nav-links";
 
 export default function DashboardLayout({
   children,
@@ -12,17 +13,12 @@ export default function DashboardLayout({
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
             <Link
-              href="/dashboard"
+              href="/announcements"
               className="text-lg font-semibold text-gray-900"
             >
               Announcements
             </Link>
-            <Link
-              href="/announcements/new"
-              className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-            >
-              New Announcement
-            </Link>
+            <NavLinks />
           </div>
           <LogoutButton />
         </div>

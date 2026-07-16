@@ -1,12 +1,8 @@
 import Link from "next/link";
 import { fetchAnnouncementAction } from "@/lib/actions/announcements";
-import {
-  EVENT_TYPE_LABELS,
-  TONE_LABELS,
-  STATUS_LABELS,
-} from "@/lib/types/announcement";
 import { AnnouncementStatus } from "@/services/generated/AnnouncementsAPI";
-import { PublishButton } from "@/components/publish-button";
+import { AnnouncementEditor } from "@/components/announcement-editor";
+import { DetailActions } from "./detail-actions";
 
 export default async function AnnouncementDetailPage({
   params,
@@ -14,9 +10,21 @@ export default async function AnnouncementDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const announcement = await fetchAnnouncementAction(id);
 
-  if (!announcement) {
+  let announcement;
+  let loadError: string | null = null;
+
+  try {
+    announcement = await fetchAnnouncementAction(id);
+  } catch (error: unknown) {
+    loadError =
+      error instanceof Error
+        ? error.message
+        : "Failed to load announcement. Please try again.";
+  }
+
+  // Handle 404 — announcement not found
+  if (!loadError && !announcement) {
     return (
       <div className="mx-auto max-w-3xl py-10 text-center">
         <h1 className="text-2xl font-bold text-gray-900">Not Found</h1>
@@ -24,154 +32,84 @@ export default async function AnnouncementDetailPage({
           The announcement you are looking for does not exist.
         </p>
         <Link
-          href="/dashboard"
+          href="/announcements"
           className="mt-4 inline-block text-sm font-medium text-blue-600 hover:text-blue-500"
         >
-          &larr; Back to Dashboard
+          &larr; Back to Announcements
         </Link>
       </div>
     );
   }
 
-  const isPublished = announcement.status === AnnouncementStatus._3;
-  const hasDiscordContent =
-    announcement.discordContent !== undefined &&
-    announcement.discordContent !== null &&
-    announcement.discordContent.trim() !== "";
-
-  const eventDateDisplay = announcement.eventDate
-    ? new Date(announcement.eventDate).toLocaleDateString()
-    : "—";
-
-  const publishedAtDisplay = announcement.publishedAt
-    ? new Date(announcement.publishedAt).toLocaleDateString()
-    : null;
-
-  // Build regenerate URL with query params to pre-fill the form
-  const regenerateParams = new URLSearchParams();
-  if (announcement.title) regenerateParams.set("title", announcement.title);
-  if (announcement.eventType !== undefined)
-    regenerateParams.set("eventType", String(announcement.eventType));
-  if (announcement.tone !== undefined)
-    regenerateParams.set("tone", String(announcement.tone));
-  if (announcement.eventDate)
-    regenerateParams.set(
-      "eventDate",
-      new Date(announcement.eventDate).toISOString().split("T")[0]
+  // Handle other errors
+  if (loadError) {
+    return (
+      <div className="mx-auto max-w-3xl py-10">
+        <div
+          className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          role="alert"
+        >
+          {loadError}
+        </div>
+        <Link
+          href="/announcements"
+          className="mt-4 inline-block text-sm font-medium text-blue-600 hover:text-blue-500"
+        >
+          &larr; Back to Announcements
+        </Link>
+      </div>
     );
-  if (announcement.roughNotes)
-    regenerateParams.set("roughNotes", announcement.roughNotes);
-  const regenerateHref = `/announcements/new?${regenerateParams.toString()}`;
+  }
+
+  // At this point, announcement is guaranteed to be non-null
+  const data = announcement!;
+  const isPublished = data.status === AnnouncementStatus._3;
+  const hasDiscordContent =
+    data.discordContent !== undefined &&
+    data.discordContent !== null &&
+    data.discordContent.trim() !== "";
 
   return (
     <div className="mx-auto max-w-3xl">
       <Link
-        href="/dashboard"
+        href="/announcements"
         className="mb-4 inline-block text-sm font-medium text-blue-600 hover:text-blue-500"
       >
-        &larr; Back to Dashboard
+        &larr; Back to Announcements
       </Link>
 
-      {/* Header */}
-      <div className="mb-6 flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            {announcement.title || "Untitled Announcement"}
-          </h1>
-          <div className="mt-1 flex flex-wrap items-center gap-3 text-sm text-gray-500">
-            <span>{eventDateDisplay}</span>
-            <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">
-              {EVENT_TYPE_LABELS[announcement.eventType ?? 0] ?? "Unknown"}
-            </span>
-            <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">
-              {TONE_LABELS[announcement.tone ?? 0] ?? "Unknown"}
-            </span>
-            <span className="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-700">
-              {STATUS_LABELS[announcement.status ?? 1] ?? "Unknown"}
-            </span>
-          </div>
-        </div>
-      </div>
+      {/* Editor handles all editable fields and save */}
+      <AnnouncementEditor
+        data={{
+          id: data.id,
+          title: data.title,
+          eventType: data.eventType,
+          eventDate: data.eventDate,
+          tone: data.tone,
+          status: data.status,
+          roughNotes: data.roughNotes,
+          discordContent: data.discordContent,
+          clanMailContent: data.clanMailContent,
+          clanChatContent: data.clanChatContent,
+          publishedAt: data.publishedAt,
+          creationTime: data.creationTime,
+        }}
+      />
 
-      {/* Published info */}
-      {isPublished && publishedAtDisplay && (
-        <div className="mb-6 rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-700">
-          Published on {publishedAtDisplay}
-        </div>
-      )}
-
-      {/* No content warning */}
-      {!hasDiscordContent && (
-        <div className="mb-6 rounded-md border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-700">
-          Content generation produced no result. Please try regenerating.
-        </div>
-      )}
-
-      {/* Content sections */}
-      {hasDiscordContent && (
-        <div className="space-y-6">
-          <ContentSection
-            title="Discord Content"
-            content={announcement.discordContent!}
-          />
-          {announcement.clanMailContent && (
-            <ContentSection
-              title="Clan Mail Content"
-              content={announcement.clanMailContent}
-            />
-          )}
-          {announcement.clanChatContent && (
-            <ContentSection
-              title="Clan Chat Content"
-              content={announcement.clanChatContent}
-            />
-          )}
-        </div>
-      )}
-
-      {/* Rough Notes */}
-      {announcement.roughNotes && (
-        <div className="mt-6">
-          <h2 className="mb-2 text-sm font-medium text-gray-700">
-            Rough Notes
-          </h2>
-          <div className="rounded-md border border-gray-200 bg-gray-50 p-3 text-sm text-gray-600 whitespace-pre-wrap">
-            {announcement.roughNotes}
-          </div>
-        </div>
-      )}
-
-      {/* Actions — show Regenerate and Publish when not published */}
+      {/* Actions section below editor */}
       {!isPublished && (
-        <div className="mt-8 flex items-center gap-3">
-          <Link
-            href={regenerateHref}
-            className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-          >
-            Regenerate
-          </Link>
-          {hasDiscordContent && (
-            <PublishButton announcementId={announcement.id!} />
-          )}
-        </div>
+        <DetailActions
+          announcementId={data.id!}
+          showPublish={hasDiscordContent}
+          showDelete={true}
+          showRegenerate={true}
+          title={data.title || ""}
+          eventType={data.eventType ?? 1}
+          tone={data.tone ?? 1}
+          eventDate={data.eventDate || new Date()}
+          roughNotes={data.roughNotes}
+        />
       )}
-    </div>
-  );
-}
-
-function ContentSection({
-  title,
-  content,
-}: {
-  title: string;
-  content: string;
-}) {
-  return (
-    <div>
-      <h2 className="mb-2 text-sm font-medium text-gray-700">{title}</h2>
-      <div className="rounded-md border border-gray-200 bg-white p-4 text-sm text-gray-800 whitespace-pre-wrap">
-        {content}
-      </div>
     </div>
   );
 }

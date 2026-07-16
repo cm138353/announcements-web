@@ -1,15 +1,16 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useActionState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { generateAction } from "@/lib/actions/announcements";
 import { EVENT_TYPE_LABELS, TONE_LABELS } from "@/lib/types/announcement";
 import type { AnnouncementFormState } from "@/lib/types/announcement";
 
 const initialState: AnnouncementFormState = {};
 
-export default function NewAnnouncementPage() {
+function NewAnnouncementForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [state, formAction, pending] = useActionState(
     generateAction,
     initialState
@@ -23,6 +24,13 @@ export default function NewAnnouncementPage() {
 
   const today = new Date().toISOString().split("T")[0];
 
+  // Read query parameters for pre-filling, with form data taking priority (preserves values on error)
+  const prefillTitle = state._formData?.title || searchParams.get("title") || "";
+  const prefillEventType = state._formData?.eventType || searchParams.get("eventType") || "";
+  const prefillTone = state._formData?.tone || searchParams.get("tone") || "";
+  const prefillEventDate = state._formData?.eventDate || searchParams.get("eventDate") || "";
+  const prefillRoughNotes = state._formData?.roughNotes || searchParams.get("roughNotes") || "";
+
   return (
     <div className="mx-auto max-w-2xl">
       <h1 className="mb-6 text-2xl font-bold text-gray-900">
@@ -35,7 +43,7 @@ export default function NewAnnouncementPage() {
         </div>
       )}
 
-      <form action={formAction} className="space-y-5">
+      <form action={formAction} key={JSON.stringify(state._formData || {})} className="space-y-5">
         <div>
           <label
             htmlFor="title"
@@ -48,6 +56,7 @@ export default function NewAnnouncementPage() {
             name="title"
             type="text"
             maxLength={100}
+            defaultValue={prefillTitle}
             className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           />
           {state.errors?.title && (
@@ -67,6 +76,7 @@ export default function NewAnnouncementPage() {
           <select
             id="eventType"
             name="eventType"
+            defaultValue={prefillEventType}
             className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           >
             <option value="">Select an event type</option>
@@ -93,6 +103,7 @@ export default function NewAnnouncementPage() {
           <select
             id="tone"
             name="tone"
+            defaultValue={prefillTone}
             className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           >
             <option value="">Select a tone</option>
@@ -120,7 +131,9 @@ export default function NewAnnouncementPage() {
             id="eventDate"
             name="eventDate"
             type="date"
+            required
             min={today}
+            defaultValue={prefillEventDate}
             className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           />
           {state.errors?.eventDate && (
@@ -142,6 +155,7 @@ export default function NewAnnouncementPage() {
             name="roughNotes"
             rows={4}
             maxLength={2000}
+            defaultValue={prefillRoughNotes}
             className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           />
           {state.errors?.roughNotes && (
@@ -186,5 +200,29 @@ export default function NewAnnouncementPage() {
         </button>
       </form>
     </div>
+  );
+}
+
+export default function NewAnnouncementPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-2xl">
+          <h1 className="mb-6 text-2xl font-bold text-gray-900">
+            Create Announcement
+          </h1>
+          <div className="animate-pulse space-y-5">
+            <div className="h-10 rounded-md bg-gray-200" />
+            <div className="h-10 rounded-md bg-gray-200" />
+            <div className="h-10 rounded-md bg-gray-200" />
+            <div className="h-10 rounded-md bg-gray-200" />
+            <div className="h-24 rounded-md bg-gray-200" />
+            <div className="h-10 rounded-md bg-gray-200" />
+          </div>
+        </div>
+      }
+    >
+      <NewAnnouncementForm />
+    </Suspense>
   );
 }

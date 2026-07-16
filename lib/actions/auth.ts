@@ -1,21 +1,65 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import axios from "axios";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
 import { getLoginClient, getAccountClient } from "@/lib/api/client";
 import { createSession, deleteSession } from "@/lib/session";
 import {
-  LoginResultType,
   RegisterDto,
-  UserLoginInfo,
   RemoteServiceErrorResponse,
 } from "@/services/generated/AnnouncementsAPI";
 import type { AuthFormState } from "@/lib/types/announcement";
+
+const API_BASE_URL = process.env.API_BASE_URL || "";
+const CLIENT_ID = process.env.OIDC_CLIENT_ID || "";
+
+/**
+ * Calls the /connect/token endpoint to get an access token via password grant.
+ */
+async function getAccessToken(
+  username: string,
+  password: string
+): Promise<{ access_token: string } | { error: string }> {
+  try {
+    const response = await axios.post(
+      `${API_BASE_URL}/connect/token`,
+      new URLSearchParams({
+        grant_type: "password",
+        username,
+        password,
+        client_id: CLIENT_ID,
+        scope: "openid profile email offline_access API",
+      }).toString(),
+      {
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        timeout: 30000,
+      }
+    );
+    return { access_token: response.data.access_token };
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error)) {
+      if (!error.response) {
+        return { error: "Could not connect to server" };
+      }
+      const data = error.response.data;
+      if (data?.error_description) {
+        return { error: data.error_description };
+      }
+      if (data?.error) {
+        return { error: data.error };
+      }
+      return { error: "Login failed" };
+    }
+    return { error: "Could not connect to server" };
+  }
+}
 
 export async function loginAction(
   prevState: AuthFormState,
   formData: FormData
 ): Promise<AuthFormState> {
+
   const rawData = {
     userNameOrEmailAddress: formData.get("userNameOrEmailAddress") as string,
     password: formData.get("password") as string,
@@ -30,39 +74,20 @@ export async function loginAction(
     };
   }
 
-  // Call API
-  const loginClient = getLoginClient();
-  const loginInfo = new UserLoginInfo();
-  loginInfo.userNameOrEmailAddress = parsed.data.userNameOrEmailAddress;
-  loginInfo.password = parsed.data.password;
-  loginInfo.rememberMe = parsed.data.rememberMe;
-
-  let result;
-  try {
-    result = await loginClient.login(loginInfo);
-  } catch (error: unknown) {
-    // Network errors (no response from server)
-    if (isNetworkError(error)) {
-      return { message: "Could not connect to server" };
-    }
-    // Domain errors (400 from API)
-    if (error instanceof RemoteServiceErrorResponse) {
-      return {
-        message: error.error?.message || "Login failed",
-      };
-    }
-    return { message: "Could not connect to server" };
+  // Get access token from /connect/token
+  const tokenResult = await getAccessToken(
+    parsed.data.userNameOrEmailAddress,
+    rawData.password
+  );
+  if ("error" in tokenResult) {
+    return { message: tokenResult.error };
   }
 
-  // Check login result
-  if (result.result !== LoginResultType._1) {
-    return {
-      message: result.description || "Login failed",
-    };
-  }
-
-  // Success: create session and redirect
-  await createSession(parsed.data.userNameOrEmailAddress);
+  // Success: create session with the access token and redirect
+  await createSession(
+    parsed.data.userNameOrEmailAddress,
+    tokenResult.access_token
+  );
   redirect("/dashboard");
 }
 
@@ -130,7 +155,6 @@ export async function logoutAction(): Promise<void> {
 
 /**
  * Checks whether an error is a network-level error (no response received).
- * This occurs when the server is unreachable or the connection times out.
  */
 function isNetworkError(error: unknown): boolean {
   if (error && typeof error === "object" && "isAxiosError" in error) {

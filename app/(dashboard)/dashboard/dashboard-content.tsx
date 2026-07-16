@@ -8,6 +8,7 @@ import {
   STATUS_LABELS,
 } from "@/lib/types/announcement";
 import type { AnnouncementDto } from "@/services/generated/AnnouncementsAPI";
+import { AnnouncementStatus } from "@/services/generated/AnnouncementsAPI";
 
 export function DashboardContent() {
   const [announcements, setAnnouncements] = useState<AnnouncementDto[]>([]);
@@ -18,8 +19,11 @@ export function DashboardContent() {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchAnnouncementsAction();
-      setAnnouncements(data);
+      const result = await fetchAnnouncementsAction();
+      setAnnouncements(result.data);
+      if (result.error) {
+        setError(result.error);
+      }
     } catch {
       setError("Could not load announcements. Please try again.");
     } finally {
@@ -117,16 +121,16 @@ export function DashboardContent() {
             <div className="flex flex-col items-end gap-1">
               <span
                 className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
-                  announcement.status === 3
+                  announcement.status === AnnouncementStatus._3
                     ? "bg-green-100 text-green-700"
-                    : announcement.status === 2
+                    : announcement.status === AnnouncementStatus._2
                       ? "bg-blue-100 text-blue-700"
                       : "bg-gray-100 text-gray-700"
                 }`}
               >
                 {STATUS_LABELS[announcement.status ?? 1] ?? "Draft"}
               </span>
-              {announcement.status === 3 && announcement.publishedAt && (
+              {announcement.status === AnnouncementStatus._3 && announcement.publishedAt && (
                 <span className="text-xs text-gray-400">
                   Published{" "}
                   {new Date(announcement.publishedAt).toLocaleDateString()}
